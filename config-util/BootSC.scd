@@ -1,31 +1,37 @@
 (
 s.reboot {
-    s.options.sampleRate = 48000;
-    s.options.numBuffers = 1024 * 256; // increase this if you need to load more samples
-    s.options.memSize = 8192 * 32; // increase this if you get "alloc failed" messages
-    s.options.numWireBufs = 64; // increase this if you get "exceeded number of interconnect buffers" messages
-    s.options.maxNodes = 1024 * 32; // increase this if you are getting drop outs and the message "too many nodes"
-    s.options.numInputBusChannels = 0; // set this to your hardware output channel size, if necessary
-    s.options.numOutputBusChannels = 2; // set this to your hardware output channel size, if necessary
-    // boot the server and start SuperDirt
-
-	// adjust here if you use something else
-	s.options.inDevice = "Default";
-	s.options.outDevice = "Default";
 
     ~mlFile   = thisProcess.argv[0];
     ~spatFile = thisProcess.argv[1];
+    // ~spatFile = "/Users/ilia_viazov/Desktop/Projects/tusa/config-util/spat/8ch.scd";
 	~moduleFiles = thisProcess.argv[2..];
 
-    s.waitForBoot {
+    if (~spatFile.notNil and: { ~spatFile != "!" } ) {
+        ("Loading Spat file: " ++ ~spatFile).postln;
+        if (File.exists(~spatFile)) {
+            Require(~spatFile.standardizePath);
+        } {
+            ("ERROR: Spat file not found: " ++ ~spatFile).warn;
+        };
+    }
+    {
+        s.options.sampleRate = 48000;
+        s.options.numBuffers = 1024 * 256; // increase this if you need to load more samples
+        s.options.memSize = 8192 * 64; // increase this if you get "alloc failed" messages
+        s.options.numWireBufs = 256; // increase this if you get "exceeded number of interconnect buffers" messages
+        s.options.maxNodes = 1024 * 64; // increase this if you are getting drop outs and the message "too many nodes"
+        s.options.numInputBusChannels = 0; // set this to your hardware output channel size, if necessary
+        s.options.numOutputBusChannels = 2; // set this to your hardware output channel size, if necessary
+	    // adjust here if you use something else
+	    s.options.inDevice = "Default";
+	    s.options.outDevice = "Default";
+    };
 
-        if (~spatFile.notNil and: {~spatFile != "!" }) {
-            ~dirt = SuperDirt(8, s);
-        }
-        {
+    s.waitForBoot {
+        //dirt synth has to be defined in the spatialisation file, otherwise it will be defined in a standard configuration of two channels. It happens only if you don't provide spat file. If you provide the file it assumes that ~dirt was created
+        if (~dirt.isNil) {
             ~dirt = SuperDirt(2, s);
         };
-
         ~dirt.loadSoundFiles;   // load samples (path containing a wildcard can be passed in)
 		~dirt.loadSynthDefs;
 		~dirt.startSendRMS;
@@ -54,18 +60,6 @@ s.doWhenBooted(onComplete: {
             Require(~mlFile.standardizePath);
         } {
             ("ERROR: ML file not found: " ++ ~mlFile).warn;
-        };
-    };
-
-    s.sync;
-
-    // Load Spat file if provided
-    if (~spatFile.notNil and: { ~spatFile != "!" } ) {
-        ("Loading Spat file: " ++ ~spatFile).postln;
-        if (File.exists(~spatFile)) {
-            Require(~spatFile.standardizePath);
-        } {
-            ("ERROR: Spat file not found: " ++ ~spatFile).warn;
         };
     };
 
