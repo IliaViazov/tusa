@@ -15,12 +15,12 @@
 
 s.sync;
 
-SynthDef(\sergeXY, { |out = 0, gain = 0.2, n = 0, pan,
-                          rate = 1, freq = 0, lfo = 0, x = 0, y = 0, k = 4, mX = 1.0, mY = 1.0|
+SynthDef(\sergeXY, { 
+    arg out = 0, gain = 1, pan, rate = 1, freq = 0, lfo = 0, n = 0, x = 0, y = 0, k = 4, mX = 1.0, mY = 1.0;
     var sliceIndex, start, end, phs, sig;
     var xQue, yQue;
 
-    sliceIndex = In.kr(~sliceBus).clip(0, ~indices.numFrames - 2);
+    sliceIndex = Sanitize.kr(In.kr(~sliceBus).clip(0, ~indices.numFrames - 2), 0);
 
     xQue = (MouseX.kr(0, 1) * mX) + (x * (1 - mX));
     yQue = (MouseY.kr(0, 1) * mY) + (y * (1 - mY));
@@ -40,7 +40,7 @@ SynthDef(\sergeXY, { |out = 0, gain = 0.2, n = 0, pan,
     );
 
     sig = BufRd.ar(2, ~src, phs, loop: 1, interpolation: 4);
-    sig = (sig * gain * 10).tanh;
+    sig = sig * gain;
     Out.ar(out, DirtPan.ar(sig, ~dirt.numChannels, pan));
 }).add;
 
@@ -53,6 +53,6 @@ s.sync;
                 ~sliceBus.set(nearest.asInteger);
             });
         });
-        0.02.wait;
+        0.05.wait;
     }
 }.play;

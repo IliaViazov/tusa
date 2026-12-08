@@ -28,7 +28,9 @@ var directions = [
     [0, -90],
 ];
 
-AtkHoa.setDefaultOrder(4);
+~order = 4;
+~real_channels = 25;
+AtkHoa.setDefaultOrder(~order);
 //actual decoder
-~hoaDecoder = HoaMatrixDecoder.newProjection(directions);
+~hoaDecoder = HoaMatrixDecoder.newProjection(directions, beamShape: \energy, match: \rms);
 )

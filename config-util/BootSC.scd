@@ -17,7 +17,7 @@ s.reboot {
     {
         s.options.sampleRate = 48000;
         s.options.numBuffers = 1024 * 256; // increase this if you need to load more samples
-        s.options.memSize = 8192 * 64; // increase this if you get "alloc failed" messages
+        s.options.memSize = 8192 * 128; // increase this if you get "alloc failed" messages
         s.options.numWireBufs = 256; // increase this if you get "exceeded number of interconnect buffers" messages
         s.options.maxNodes = 1024 * 64; // increase this if you are getting drop outs and the message "too many nodes"
         s.options.numInputBusChannels = 0; // set this to your hardware output channel size, if necessary
